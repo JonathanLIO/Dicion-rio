@@ -11,6 +11,7 @@ const grammarFilter = document.getElementById('grammar-filter');
 const wordListContainer = document.getElementById('word-list');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const grammarCheckboxes = document.querySelectorAll('input[name="grammar"]');
+const searchModeSelect = document.getElementById('search-mode');
 
 // Gerenciamento de Tema
 const currentTheme = localStorage.getItem('dictionary_theme') || 'light';
@@ -53,11 +54,24 @@ function saveDataAndRender() {
 function renderWords() {
     wordListContainer.innerHTML = '';
     const filterText = searchInput.value.toLowerCase();
+    const searchMode = searchModeSelect.value; // 'both', 'word', ou 'meaning'
     const selectedGrammarFilter = grammarFilter.value;
 
     const filteredWords = words.filter(item => {
-        const matchesText = item.word.toLowerCase().includes(filterText) || item.meaning.toLowerCase().includes(filterText);
+        let matchesText = false;
+
+        // Lógica da busca baseada no modo selecionado
+        if (searchMode === 'word') {
+            matchesText = item.word.toLowerCase().includes(filterText);
+        } else if (searchMode === 'meaning') {
+            matchesText = item.meaning.toLowerCase().includes(filterText);
+        } else {
+            // modo 'both'
+            matchesText = item.word.toLowerCase().includes(filterText) || item.meaning.toLowerCase().includes(filterText);
+        }
+
         const matchesGrammar = selectedGrammarFilter === '' || (item.grammar && item.grammar.includes(selectedGrammarFilter));
+        
         return matchesText && matchesGrammar;
     });
 
@@ -72,13 +86,11 @@ function renderWords() {
         const wordItem = document.createElement('div');
         wordItem.className = 'word-item';
 
-        // Gerar tags HTML para os tipos gramaticais
         let tagsHtml = '';
         if (item.grammar && item.grammar.length > 0) {
             tagsHtml = '<div class="grammar-tags">' + 
                 item.grammar.map(g => {
                     const escapedG = escapeHtml(g);
-                    // Verifica se existe um detalhe para esta categoria no nosso mapeamento
                     if (grammarDetails[g]) {
                         return `<span class="grammar-tag">${escapedG}–<span class="unmun">${grammarDetails[g]}</span></span>`;
                     }
@@ -277,6 +289,10 @@ importFile.addEventListener('change', (e) => {
         }
     };
     reader.readAsText(file);
+});
+
+searchModeSelect.addEventListener('change', () => {
+    renderWords();
 });
 
 renderWords();
