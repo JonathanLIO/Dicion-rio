@@ -291,6 +291,50 @@ importFile.addEventListener('change', (e) => {
     reader.readAsText(file);
 });
 
+// **Exportar para o Anki (.txt)**
+const exportAnkiBtn = document.getElementById('export-anki-btn');
+
+exportAnkiBtn.addEventListener('click', () => {
+    if (words.length === 0) {
+        alert('Não há palavras cadastradas para exportar.');
+        return;
+    }
+
+    // Monta o conteúdo do arquivo de texto
+    // Formato padrão do Anki: Campo1 [TAB] Campo2 [TAB] Tags
+    let fileContent = `# Separador: tabulação\n# Notate: Frente | Verso | Tags\n`;
+
+    words.forEach(item => {
+        const wordText = item.word ? item.word.trim() : '';
+        // Substitui quebras de linha na tradução por <br> para o Anki não quebrar a linha da tabela
+        const meaningText = item.meaning ? item.meaning.trim().replace(/\n/g, '<br>') : '';
+        
+        // Formata as tags (Anki usa espaços para separar tags, então removemos espaços de dentro de cada tag trocando por "_")
+        let tagsStr = '';
+        if (item.grammar && item.grammar.length > 0) {
+            tagsStr = item.grammar.map(g => g.replace(/\s+/g, '_')).join(' ');
+        }
+
+        // Adiciona a linha separada por tabulação (\t)
+        fileContent += `${wordText}\t${meaningText}\t${tagsStr}\n`;
+    });
+
+    // Cria o Blob e dispara o download do arquivo .txt
+    const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.href = url;
+    downloadAnchor.download = `flashcards_anki_${new Date().toISOString().slice(0, 10)}.txt`;
+    
+    document.body.appendChild(downloadAnchor);
+    setTimeout(() => {
+        downloadAnchor.click();
+        document.body.removeChild(downloadAnchor);
+        URL.revokeObjectURL(url);
+    }, 50);
+});
+
 searchModeSelect.addEventListener('change', () => {
     renderWords();
 });
