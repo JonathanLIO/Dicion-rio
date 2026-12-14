@@ -309,10 +309,12 @@ exportAnkiBtn.addEventListener('click', () => {
         // Substitui quebras de linha na tradução por <br> para o Anki não quebrar a linha da tabela
         const meaningText = item.meaning ? item.meaning.trim().replace(/\n/g, '<br>') : '';
         
-        // Formata as tags (Anki usa espaços para separar tags, então removemos espaços de dentro de cada tag trocando por "_")
+        // Formata as tags hierárquicas no padrão 1Unmun::Tipo_Gramatical
         let tagsStr = '';
         if (item.grammar && item.grammar.length > 0) {
-            tagsStr = item.grammar.map(g => g.replace(/\s+/g, '_')).join(' ');
+            tagsStr = item.grammar
+                .map(g => `1Unmun::${g.trim().replace(/\s+/g, '_')}`)
+                .join(' ');
         }
 
         // Adiciona a linha separada por tabulação (\t)
